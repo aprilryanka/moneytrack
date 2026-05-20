@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apparel AR - Input Form</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #999;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group label .required {
+            color: #ff6b6b;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-row.full {
+            grid-template-columns: 1fr;
+        }
+
+        .timestamp-display {
+            background: #f5f5f5;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+
+        .timestamp-display span {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-submit:active {
+            transform: scale(0.98);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-reset {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-reset:active {
+            background: #e0e0e0;
+        }
+
+        /* Modal Success */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            animation: bounceIn 0.4s ease;
+            max-width: 300px;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-content.success {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+        }
+
+        .modal-content.error {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .modal-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .modal-content h2 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+
+        .modal-content p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .modal-content button {
+            background: rgba(255, 255, 255, 0.3);
+            color: #333;
+            padding: 12px 30px;
+            width: auto;
+            margin: 0 auto;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .error-message {
+            color: #ff6b6b;
+            font-size: 12px;
+            margin-top: 6px;
+            display: none;
+        }
+
+        .form-group.error input,
+        .form-group.error select {
+            border-color: #ff6b6b;
+        }
+
+        .form-group.error .error-message {
+            display: block;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+                border-radius: 15px;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .form-row {
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 Apparel AR</h1>
+            <p>Input Cost Breakdown</p>
+        </div>
+
+        <div class="timestamp-display">
+            <div>Waktu Input (Auto)</div>
+            <span id="currentTime">--:--:--</span>
+        </div>
+
+        <form id="costForm">
+            <!-- Project Name -->
+            <div class="form-group">
+                <label for="projectName">
+                    Project Name
+                    <span class="required">*</span>
+                </label>
+                <select id="projectName" name="projectName" required>
+                    <option value="">-- Pilih Project --</option>
+                </select>
+                <div class="error-message">Pilih project terlebih dahulu</div>
+            </div>
+
+            <!-- Vendor -->
+            <div class="form-group">
+                <label for="vendor">
+                    Vendor
+                    <span class="required">*</span>
+                </label>
+                <select id="vendor" name="vendor" required>
+                    <option value="">-- Pilih Vendor --</option>
+                </select>
+                <div class="error-message">Pilih vendor terlebih dahulu</div>
+            </div>
+
+            <!-- Material/Layanan -->
+            <div class="form-group">
+                <label for="material">
+                    Material/Layanan
+                    <span class="required">*</span>
+                </label>
+                <input type="text" id="material" name="material" placeholder="Contoh: Print Press, Jahit, Bordir" required>
+                <div class="error-message">Isi material/layanan</div>
+            </div>
+
+            <!-- Unit -->
+            <div class="form-group">
+                <label for="unit">
+                    Unit
+                    <span class="required">*</span>
+                </label>
+                <select id="unit" name="unit" required>
+                    <option value="">-- Pilih Unit --</option>
+                    <option value="pcs">Pcs (Piece)</option>
+                    <option value="meter">Meter</option>
+                    <option value="kg">Kg</option>
+                    <option value="box">Box</option>
+                    <option value="roll">Roll</option>
+                    <option value="jam">Jam (Jam Kerja)</option>
+                </select>
+                <div class="error-message">Pilih unit</div>
+            </div>
+
+            <!-- Quantity & Harga -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="quantity">
+                        Qty
+                        <span class="required">*</span>
+                    </label>
+                    <input type="number" id="quantity" name="quantity" placeholder="Contoh: 5" step="0.01" min="0.01" required>
+                    <div class="error-message">Isi quantity</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="hargaPerUnit">
+                        Harga/Unit (IDR)
+                        <span class="required">*</span>
+                    </label>
+                    <input type="number" id="hargaPerUnit" name="hargaPerUnit" placeholder="Contoh: 25000" step="1" min="0" required>
+                    <div class="error-message">Isi harga</div>
+                </div>
+            </div>
+
+            <!-- Total Preview -->
+            <div class="form-group">
+                <label>Total (Preview)</label>
+                <div style="padding: 12px 14px; background: #f5f5f5; border-radius: 10px; color: #333; font-weight: 600; font-size: 16px;">
+                    Rp <span id="totalPreview">0</span>
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="button-group">
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    <span>Simpan</span>
+                </button>
+                <button type="reset" class="btn-reset" id="resetBtn">Reset</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal" id="successModal">
+        <div class="modal-content success">
+            <div class="modal-icon">✅</div>
+            <h2>Berhasil!</h2>
+            <p id="successMessage">Data berhasil disimpan ke sheet</p>
+            <button onclick="closeSuccessModal()">Tutup</button>
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div class="modal" id="errorModal">
+        <div class="modal-content error">
+            <div class="modal-icon">❌</div>
+            <h2>Oops!</h2>
+            <p id="errorMessage">Terjadi kesalahan, coba lagi</p>
+            <button onclick="closeErrorModal()">Tutup</button>
+        </div>
+    </div>
+
+    <script>
+        // ===== 1. UPDATE REAL-TIME CLOCK =====
+        function updateClock() {
+            const now = new Date();
+            const timeString = now.toLocaleString('id-ID', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('currentTime').textContent = timeString;
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // ===== 2. LOAD DROPDOWN DATA =====
+        async function loadDropdownData() {
+            try {
+                // GANTI URL INI DENGAN DEPLOYMENT URL DARI GOOGLE APPS SCRIPT
+                const APPS_SCRIPT_URL = "https://script.google.com/macros/d/AKfycbyXwTGIZpGS1986s0RCvHlCbPH0G-b4btMYlMyn3BPuzcpRLJ7Kk7mZ5v4xJgR58_IBjQ/usercss?action=getDropdownData";
+                
+                const response = await fetch(APPS_SCRIPT_URL);
+                const data = await response.json();
+
+                // Populate Projects
+                const projectSelect = document.getElementById('projectName');
+                data.projects.forEach(project => {
+                    const option = document.createElement('option');
+                    option.value = project;
+                    option.textContent = project;
+                    projectSelect.appendChild(option);
+                });
+
+                // Populate Vendors
+                const vendorSelect = document.getElementById('vendor');
+                data.vendors.forEach(vendor => {
+                    const option = document.createElement('option');
+                    option.value = vendor;
+                    option.textContent = vendor;
+                    vendorSelect.appendChild(option);
+                });
+            } catch (error) {
+                console.error("Error loading dropdown data:", error);
+            }
+        }
+        loadDropdownData();
+
+        // ===== 3. CALCULATE TOTAL PREVIEW =====
+        function calculateTotal() {
+            const qty = parseFloat(document.getElementById('quantity').value) || 0;
+            const harga = parseFloat(document.getElementById('hargaPerUnit').value) || 0;
+            const total = qty * harga;
+            
+            document.getElementById('totalPreview').textContent = 
+                total.toLocaleString('id-ID', { maximumFractionDigits: 0 });
+        }
+
+        document.getElementById('quantity').addEventListener('input', calculateTotal);
+        document.getElementById('hargaPerUnit').addEventListener('input', calculateTotal);
+
+        // ===== 4. FORM VALIDATION =====
+        function validateForm() {
+            const form = document.getElementById('costForm');
+            const requiredFields = form.querySelectorAll('[required]');
+            let isValid = true;
+
+            requiredFields.forEach(field => {
+                const value = field.value.trim();
+                const formGroup = field.closest('.form-group');
+
+                if (!value) {
+                    formGroup.classList.add('error');
+                    isValid = false;
+                } else {
+                    formGroup.classList.remove('error');
+                }
+            });
+
+            return isValid;
+        }
+
+        // ===== 5. SUBMIT FORM =====
+        document.getElementById('costForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!validateForm()) {
+                showErrorModal("Pastikan semua field sudah diisi!");
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="loading-spinner"></span>';
+
+            try {
+                // GANTI URL INI DENGAN DEPLOYMENT URL DARI GOOGLE APPS SCRIPT
+                const APPS_SCRIPT_URL = "https://script.google.com/macros/d/AKfycbyXwTGIZpGS1986s0RCvHlCbPH0G-b4btMYlMyn3BPuzcpRLJ7Kk7mZ5v4xJgR58_IBjQ/usercss";
+
+                const formData = {
+                    projectName: document.getElementById('projectName').value,
+                    vendor: document.getElementById('vendor').value,
+                    material: document.getElementById('material').value,
+                    unit: document.getElementById('unit').value,
+                    quantity: document.getElementById('quantity').value,
+                    hargaPerUnit: document.getElementById('hargaPerUnit').value
+                };
+
+                const response = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showSuccessModal(result.message);
+                    document.getElementById('costForm').reset();
+                    calculateTotal();
+                } else {
+                    showErrorModal(result.message);
+                }
+            } catch (error) {
+                showErrorModal("Error: " + error.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<span>Simpan</span>';
+            }
+        });
+
+        // ===== 6. MODAL HANDLERS =====
+        function showSuccessModal(message) {
+            document.getElementById('successMessage').textContent = message;
+            document.getElementById('successModal').classList.add('show');
+        }
+
+        function closeSuccessModal() {
+            document.getElementById('successModal').classList.remove('show');
+        }
+
+        function showErrorModal(message) {
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('errorModal').classList.add('show');
+        }
+
+        function closeErrorModal() {
+            document.getElementById('errorModal').classList.remove('show');
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('successModal').addEventListener('click', (e) => {
+            if (e.target.id === 'successModal') closeSuccessModal();
+        });
+
+        document.getElementById('errorModal').addEventListener('click', (e) => {
+            if (e.target.id === 'errorModal') closeErrorModal();
+        });
+    </script>
+</body>
+</html>
